@@ -526,7 +526,10 @@ mod tests {
     #[tokio::test]
     async fn login_succeeds_with_valid_credentials() {
         let service = AuthService::new(Arc::new(MockRepo::new()));
-        let resp = service.handle_login(login("alice", "secret")).await.unwrap();
+        let resp = match service.handle_login(login("alice", "secret")).await {
+            Ok(resp) => resp,
+            Err(err) => panic!("expected valid login to succeed: {err:?}"),
+        };
         assert_eq!(resp.user_id, "user:alice");
         assert!(!resp.token.is_empty());
     }
